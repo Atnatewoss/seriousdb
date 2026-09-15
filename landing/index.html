@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>seriousdb — a key-value store that lives in one file</title>
+    <meta
+      name="description"
+      content="seriousdb: an HTTP-based key-value store written in Python with FastAPI. One file, one command, zero dependencies."
+    />
+    <style>
+      :root {
+        --bg: #09090b;
+        --surface: #18181b;
+        --border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+        --accent: #10b981;
+        --accent-hover: #34d399;
+        --mono: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #fafafa;
+          --surface: #ffffff;
+          --border: #e4e4e7;
+          --text: #18181b;
+          --muted: #71717a;
+        }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* NAV */
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-brand {
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.02em;
+      }
+      .nav-links {
+        display: flex;
+        gap: 24px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      /* HERO */
+      .hero {
+        text-align: center;
+        padding: 96px 0 64px;
+      }
+      .hero h1 {
+        font-size: clamp(40px, 6vw, 72px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        margin-bottom: 24px;
+      }
+      .hero .tagline {
+        font-size: clamp(18px, 2.4vw, 22px);
+        color: var(--muted);
+        max-width: 540px;
+        margin: 0 auto 40px;
+      }
+      .hero-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        transition: background 150ms ease, transform 80ms ease;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #000;
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+      .btn-ghost {
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .btn-ghost:hover {
+        background: var(--surface);
+      }
+
+      /* TERMINAL + SCREENSHOT ROW */
+      .demo-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        align-items: start;
+        padding: 64px 0 80px;
+      }
+      @media (max-width: 768px) {
+        .demo-row {
+          grid-template-columns: 1fr;
+        }
+      }
+      .terminal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .terminal-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .terminal-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--border);
+      }
+      .terminal pre {
+        padding: 20px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--text);
+      }
+      .terminal .prompt {
+        color: var(--accent);
+        user-select: none;
+      }
+      .terminal .comment {
+        color: var(--muted);
+      }
+      .screenshot img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: block;
+      }
+      .screenshot figcaption {
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 12px;
+      }
+
+      /* QUICKSTART */
+      .quickstart {
+        padding: 64px 0 80px;
+        border-top: 1px solid var(--border);
+      }
+      .quickstart h2 {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+      .quickstart .sub {
+        color: var(--muted);
+        font-size: 15px;
+        margin-bottom: 24px;
+      }
+      .quickstart .steps {
+        font-family: var(--mono);
+        font-size: 14px;
+        line-height: 1.9;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 24px;
+        overflow-x: auto;
+      }
+
+      /* FOOTER */
+      footer {
+        padding: 32px 0;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 32px;
+      }
+      footer a {
+        color: var(--text);
+      }
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <nav>
+        <div class="nav-brand">seriousdb</div>
+        <div class="nav-links">
+          <a href="https://github.com/danieldeer/seriousdb">GitHub</a>
+          <a href="https://github.com/danieldeer/seriousdb/blob/main/docs/api.md">Docs</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <h1>seriousdb</h1>
+        <p class="tagline">
+          A key-value store that lives in one file. Nothing to install,
+          nothing to configure.
+        </p>
+        <div class="hero-actions">
+          <a href="#quickstart" class="btn btn-primary">Get started</a>
+          <a
+            href="https://github.com/danieldeer/seriousdb"
+            class="btn btn-ghost"
+            target="_blank"
+            rel="noopener"
+          >
+            View on GitHub
+          </a>
+        </div>
+      </section>
+
+      <section class="demo-row">
+        <div>
+          <div class="terminal">
+            <div class="terminal-header">
+              <span class="terminal-dot"></span>
+              <span class="terminal-dot"></span>
+              <span class="terminal-dot"></span>
+              <span>terminal</span>
+            </div>
+            <pre><span class="comment"># Store a value</span>
+<span class="prompt">$ </span>curl -X PUT 'http://localhost:8000/db?key=name&value=Alice'
+"Alice"
+
+<span class="comment"># Retrieve it</span>
+<span class="prompt">$ </span>curl 'http://localhost:8000/db?key=name'
+"Alice"
+
+<span class="comment"># Check existence (HEAD)</span>
+<span class="prompt">$ </span>curl -I 'http://localhost:8000/db?key=name' -o /dev/null
+HTTP/1.1 200 OK
+
+<span class="comment"># Delete it</span>
+<span class="prompt">$ </span>curl -X DELETE 'http://localhost:8000/db?key=name'</pre>
+          </div>
+        </div>
+        <figure class="screenshot">
+          <img
+            src="assets/seriousdb-docs.png"
+            alt="seriousdb Swagger UI showing PUT, GET, HEAD, DELETE endpoints"
+            width="700"
+            height="500"
+            loading="eager"
+          />
+          <figcaption>Built-in interactive API docs at <code>/docs</code></figcaption>
+        </figure>
+      </section>
+
+      <section id="quickstart" class="quickstart">
+        <h2>Quick start</h2>
+        <p class="sub">Clone, install, run. That's it.</p>
+        <div class="steps">
+          <span class="prompt">$ </span>git clone https://github.com/danieldeer/seriousdb.git<br />
+          <span class="prompt">$ </span>cd seriousdb<br />
+          <span class="prompt">$ </span>uv sync<br />
+          <span class="prompt">$ </span>uv run run.py<br />
+          <br />
+          <span class="comment"># Server is live at http://127.0.0.1:8000</span><br />
+          <span class="comment"># Swagger UI at http://127.0.0.1:8000/docs</span>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Built with FastAPI &middot; MIT Licensed &middot;
+          <a href="https://github.com/danieldeer/seriousdb">github.com/danieldeer/seriousdb</a>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
